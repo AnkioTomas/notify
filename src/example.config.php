@@ -9,7 +9,7 @@ return array(
     0 => '0.0.0.0',
   ),
   'installed' => false,
-  'version' => '1.0.2',
+  'version' => '1.0.7',
   'db' =>
   array(
     'host' => '127.0.0.1',
