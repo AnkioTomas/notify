@@ -43,3 +43,9 @@
 [submodule "src/nova/plugin/mcp"]
 	path = src/nova/plugin/mcp
 	url = https://github.com/NovaPHPOrg/nova-mcp
+[submodule "src/app/static/components/searchInput"]
+	path = src/app/static/components/searchInput
+	url = https://github.com/NovaPHPOrgUI/searchInput
+[submodule "src/app/static/components/filterSelect"]
+	path = src/app/static/components/filterSelect
+	url = https://github.com/NovaPHPOrgUI/filterSelect
