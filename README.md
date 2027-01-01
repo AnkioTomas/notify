@@ -19,8 +19,6 @@
 - `/mcp` 提供 `send_notification`，让 Cursor、Claude 这类客户端在任务结束或需要你决定时通知你。
 - 可选：把通知推到企业微信自建应用。渠道可以扫码同步应用、图标和可信 IP。
 
-线上实例：<https://notify.ankio.net>。
-
 ## 环境
 
 - PHP 8.3+，扩展：`curl`、`gd`、`mbstring`、`pdo_mysql`
