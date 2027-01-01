@@ -17,7 +17,7 @@ class NotificationModel extends Model
     public int     $t               = 0;         // 发布时间戳（秒）
     public string $short_url = "";
 
-    private const array PRIORITY_EMOJI = [
+    public const array PRIORITY_EMOJI = [
         'info'    => '🔵',
         'warning' => '🟡',
         'error'   => '🔴',
@@ -40,6 +40,12 @@ class NotificationModel extends Model
         return ['short_url'];
     }
 
+    /** ntfy 的 X-Priority 原样入库（如 5、high），展示和筛选时未知值一律算 info */
+    public static function level(string $priority): string
+    {
+        return isset(self::PRIORITY_EMOJI[$priority]) ? $priority : 'info';
+    }
+
     /** 只放行 http(s) 链接，挡住 javascript: 等伪协议 */
     public function safeActions(): array
     {
@@ -50,7 +56,7 @@ class NotificationModel extends Model
     {
         $messageBody = $this->truncateMessageBodyForWechat($this->message);
 
-        $emoji = $this->priorityEmoji();
+        $emoji = self::PRIORITY_EMOJI[self::level($this->priority)];
         $links = [];
         foreach ($this->actions as $key => $value) {
             $links[] = "<a href='$value'>$key</a>";
@@ -103,11 +109,6 @@ EOF;
         }
 
         return mb_strcut($message, 0, $budget, 'UTF-8') . $suffix;
-    }
-
-    private function priorityEmoji(): string
-    {
-        return self::PRIORITY_EMOJI[$this->priority] ?? self::PRIORITY_EMOJI['info'];
     }
 
     public function viewUrl(): string

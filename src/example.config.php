@@ -1,16 +1,17 @@
 <?php
-return array (
+
+return array(
   'debug' => true,
   'timezone' => 'Asia/Shanghai',
   'default_route' => true,
-  'domain' => 
-  array (
+  'domain' =>
+  array(
     0 => '0.0.0.0',
   ),
   'installed' => false,
   'version' => '1.0.2',
-  'db' => 
-  array (
+  'db' =>
+  array(
     'host' => '127.0.0.1',
     'type' => 'mysql',
     'port' => 3306,
@@ -19,14 +20,14 @@ return array (
     'db' => 'your_db_name',
     'charset' => 'utf8mb4',
   ),
-  'framework_start' => 
-  array (
+  'framework_start' =>
+  array(
     0 => 'nova\\plugin\\installer\\InstallerManager',
     1 => 'nova\\plugin\\login\\LoginManager',
     2 => 'nova\\plugin\\tpl\\Handler',
   ),
-  'login' => 
-  array (
+  'login' =>
+  array(
     'allowedLoginCount' => 1,
     'loginCallback' => '/',
     'systemName' => 'Notify Center',
@@ -36,13 +37,13 @@ return array (
     'ssoClientSecret' => 'your_sso_client_secret',
     'ssoMustHasAccount' => true,
   ),
-  'session' => 
-  array (
+  'session' =>
+  array(
     'time' => 2592000,
     'session_name' => 'NovaSession',
   ),
-  'work_wechat' => 
-  array (
+  'work_wechat' =>
+  array(
     'default' => 'notify',
     'corpid' => 'your_corp_id',
     'to_user' => 'your_user_id',
@@ -50,4 +51,8 @@ return array (
     'aes_key' => 'your_wechat_callback_aes_key',
   ),
   'authorization' => 'your_authorization_token',
+  'ui' =>
+  array(
+    'default_color' => '#8a3fd1',
+  ),
 );

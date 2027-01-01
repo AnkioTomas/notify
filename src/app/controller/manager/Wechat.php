@@ -10,9 +10,8 @@ use app\utils\Work_wechatConfig;
 use app\utils\WorkWechatAdmin;
 use nova\framework\http\Response;
 use nova\plugin\cookie\Session;
-use nova\plugin\login\controller\BaseAPIController;
 
-class Wechat extends BaseAPIController
+class Wechat extends BaseController
 {
     /**
      * 同一路径承载查询与保存：GET 取配置，POST 保存配置。
@@ -21,10 +20,11 @@ class Wechat extends BaseAPIController
     {
         $cfg = Work_wechatConfig::getInstance();
         if ($this->request->isPost()) {
-            $cfg->corpid = trim((string)$this->request->post('corpid', ''));
-            $cfg->to_user = trim((string)$this->request->post('to_user', ''));
-            $cfg->token = trim((string)$this->request->post('token', ''));
-            $cfg->aes_key = trim((string)$this->request->post('aes_key', ''));
+            // 只改提交了的字段：接收人和高级配置分开保存，互不覆盖
+            $post = $this->request->post();
+            foreach (['corpid', 'to_user', 'token', 'aes_key'] as $field) {
+                $cfg->$field = $this->input($post, $field, $cfg->$field);
+            }
 
             return Response::asJson([
                 'code' => 200,
@@ -123,7 +123,7 @@ class Wechat extends BaseAPIController
             return Response::asJson(['code' => 404, 'msg' => '渠道不存在']);
         }
         if ($key === '' || !WorkWechatAdmin::alive($key)) {
-            return Response::asJson(['code' => 401, 'msg' => '企业微信管理后台会话已失效，请重新扫码']);
+            return Response::asJson(['code' => self::WECOM_LOGIN_REQUIRED, 'msg' => '企业微信管理后台会话已失效，请重新扫码']);
         }
 
         self::releaseSession();
@@ -180,7 +180,7 @@ class Wechat extends BaseAPIController
             }
         } catch (WechatException $e) {
             return Response::asJson([
-                'code' => self::isSessionError($e) ? 401 : 500,
+                'code' => self::isSessionError($e) ? self::WECOM_LOGIN_REQUIRED : 500,
                 'msg'  => $e->getMessage(),
             ]);
         }

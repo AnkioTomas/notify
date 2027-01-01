@@ -13,8 +13,9 @@ declare(strict_types=1);
 namespace app;
 
 use nova\framework\App;
+use nova\framework\event\EventManager;
 use nova\framework\route\Route;
-use nova\plugin\login\LoginTpl;
+use nova\plugin\login\db\Model\UserModel;
 use nova\plugin\login\route\Permission;
 
 use function nova\framework\route;
@@ -23,17 +24,17 @@ class Application extends App
 {
     public function onFrameworkStart(): void
     {
-        LoginTpl::getInstance()->registerRouter('manager', 'main');
+        $adminRoute = ['manager', 'main'];
+        EventManager::trigger('admin.router', $adminRoute);
         Route::getInstance()
-            // API 路由
-
-            // UI 路由
+            // 页面
             ->get("/", route("manager", "main", "index"))
-            ->get("/notify/{channel}", route("notify", "main", "channel"))
+            ->get("/notify/{channel}", route("manager", "main", "stream"))
 
             ->get("/token", route("manager", "main", "token"))
             ->get("/token/get", route("manager", "token", "get"))
-            ->get("/token/reset", route("manager", "token", "reset"))
+            // GET 保留路由只为返回明确的错误，action 内只接受 POST
+            ->getOrPost("/token/reset", route("manager", "token", "reset"))
 
             ->get("/channel", route("manager", "main", "channel"))
             ->get("/channel/list", route("manager", "channel", "list"))
@@ -41,6 +42,8 @@ class Application extends App
             ->post("/channel/del", route("manager", "channel", "del"))
 
             ->get("/notifications/list", route("manager", "notification", "list"))
+            ->get("/notifications/channels", route("manager", "notification", "channels"))
+            ->get("/notifications/logo", route("manager", "notification", "logo"))
             ->get("/notifications", route("manager", "main", "notifications"))
 
             ->get("/wechat", route("manager", "main", "wechat"))
@@ -55,8 +58,8 @@ class Application extends App
             ->getOrPost("/hook", route("index", "hook", "index"))
             ->getOrPost("/mcp", route("index", "mcp", "handleMcpRequest"))
 
-            ->post("/{channel}", route("index", "main", "publish"))
-            ->get("/{short}", route("index", "short", "detail"))
+            ->post("/{channel}", route("index", "publish", "publish"))
+            ->get("/{short}", route("index", "main", "detail"))
         ;
 
         Permission::getInstance()->registerPermissions('通知配置', "notify_manage", [
@@ -71,6 +74,12 @@ class Application extends App
             'ANY /notifications*',
         ]);
 
+    }
+
+    /** 路由匹配不区分大小写且会剥掉 /index.php 前缀，按路径匹配的权限规则挡不住，接口在控制器里按权限名校验 */
+    public static function allows(UserModel $user, string ...$permissions): bool
+    {
+        return array_intersect(['all', ...$permissions], $user->role()->permissions) !== [];
     }
 
     public const string SYSTEM_NAME =  "AnkioのNotify";
