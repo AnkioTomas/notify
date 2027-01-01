@@ -16,4 +16,5 @@ framework/imageLoader/ImageLoader.js,
 framework/pjax/nprogress.js,
 framework/pjax/PjaxUtils.js,
 framework/layout.js,
+js/notify.js,
 &type=js&v={$__v}"></script>

@@ -1,33 +1,15 @@
-<title id="title">通知列表 - {$title}</title>
-<style id="style">
-
-    #notificationsRoot .card-view-item:hover {
-        transform: none !important;
-        box-shadow: none !important;
-        border-color: transparent !important;
-    }
-
-    @media (prefers-color-scheme: dark) {
-        #notificationsRoot .card-view-item,
-        #notificationsRoot .card-view-item:hover {
-            background: transparent !important;
-            border-color: transparent !important;
-        }
-    }
-
-
-
-
-</style>
-
-<div id="container" class="container">
-    <div  class="row col-space16">
-
-        <div class="col-xs12">
-
-            <div id="notificationsRoot"></div>
+<title id="title">收件箱 - {$title}</title>
+<style id="style"></style>
+<div id="container" class="n-ui n-inbox">
+    <section class="n-listpane">
+        <div class="n-lhead">
+            <div class="n-row" id="n-ihead"><h1 class="page-title n-grow">收件箱</h1></div>
+            <div class="n-chchips" id="n-chchips" role="group" aria-label="按渠道筛选"></div>
+            <div class="n-pulse" id="n-pulse" role="group" aria-label="按日期筛选"></div>
+            <div class="n-seg" id="n-pri" role="group" aria-label="按级别筛选"></div>
         </div>
-    </div>
+        <div class="n-list" id="n-list"></div>
+    </section>
+    <section class="n-detail" id="n-detail" aria-live="polite"></section>
 </div>
-
-<script id="script" src="/static/js/notifications/list.js?v={$__v}"></script>
+<script id="script" src="/static/js/inbox.js?v={$__v}"></script>

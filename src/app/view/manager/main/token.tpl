@@ -1,235 +1,86 @@
-<title id="title">订阅通知 - {$title}</title>
-<link rel="stylesheet" href="/static/js/libs/highlight-github.min.css?v={$__v}"/>
-<script src="/static/js/libs/highlight.min.js?v={$__v}"></script>
-<style id="style">
-
-    .token-auth-block {
-        padding-bottom: 1.25rem;
-        margin-bottom: 1.5rem;
-        border-bottom: 1px solid rgba(var(--mdui-color-outline-variant), 0.6);
-    }
-
-    .token-auth-block .token-auth-row {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: flex-end;
-        gap: 12px;
-    }
-
-    .token-auth-block mdui-text-field {
-        flex: 1 1 280px;
-        min-width: 220px;
-    }
-
-    .token-demo-block .token-toolbar {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: flex-end;
-        gap: 12px;
-    }
-
-    .token-demo-block mdui-text-field,
-    .token-demo-block mdui-select {
-        flex: 1 1 200px;
-        min-width: 160px;
-    }
-
-    .token-demo-actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        align-items: center;
-        margin-top: 12px;
-    }
-
-    .token-api-table {
-        width: 100%;
-        border-collapse: collapse;
-        font-size: 0.875rem;
-        margin: 12px 0 16px;
-    }
-
-    .token-api-table th,
-    .token-api-table td {
-        border: 1px solid rgba(var(--mdui-color-outline-variant), 0.5);
-        padding: 8px 10px;
-        text-align: left;
-        vertical-align: top;
-    }
-
-    .token-api-table th {
-        background: rgba(var(--mdui-color-surface-container), 0.6);
-        font-weight: 600;
-        white-space: nowrap;
-    }
-
-    .token-api-table code {
-        font-size: 0.8125rem;
-    }
-
-    .token-tabs {
-        margin-top: 12px;
-    }
-
-    .token-panel-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        margin-bottom: 6px;
-    }
-
-    .token-pre {
-        margin: 0;
-        padding: 0;
-        border-radius: 12px;
-        overflow: auto;
-        max-height: min(420px, 55vh);
-        background: rgba(var(--mdui-color-surface-container-high), 1);
-        border: 1px solid rgba(var(--mdui-color-outline-variant), 0.35);
-    }
-
-    .token-pre code {
-        display: block;
-        padding: 12px 14px;
-        font-size: 13px;
-        line-height: 1.45;
-        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-    }
-
-    .token-pre code.hljs {
-        background: transparent;
-    }
-
-</style>
-
-<div id="container" class="container">
-    <div class="row col-space16">
-        <div class="col-xs12 title-large center-vertical mb-4">
-            <mdui-icon name="rss_feed" class="refresh mr-2"></mdui-icon>
-            <span>发布通知</span>
+<title id="title">接入 - {$title}</title>
+<style id="style"></style>
+<div id="container" class="container n-ui n-page">
+    <div class="n-head">
+        <h1 class="page-title n-grow">接入</h1>
+        <mdui-filter-select class="n-cch" id="n-cch" placeholder="渠道" aria-label="渠道" hidden></mdui-filter-select>
+    </div>
+    <div id="n-status"></div>
+    <div id="n-main" hidden>
+        <div class="n-tokbar">
+            <mdui-icon name="key" aria-hidden="true"></mdui-icon>
+            <b>访问令牌</b>
+            <span class="n-tokv">
+                <span class="n-mono n-ell no-translate" id="n-tok"></span>
+                <mdui-button-icon class="n-ib" icon="visibility" data-act="showToken" title="显示令牌" aria-label="显示令牌"></mdui-button-icon>
+            </span>
+            <span class="n-grow"></span>
+            <mdui-button class="n-sm" variant="tonal" icon="content_copy" data-act="copyToken">复制</mdui-button>
+            <mdui-button class="n-sm" variant="text" icon="lock_reset" data-act="resetToken">重置</mdui-button>
         </div>
-
-        <div class="col-xs12 pt-4">
-
-            <section class="token-auth-block" aria-labelledby="token-auth-heading">
-                <div id="token-auth-heading" class="title-medium mb-2">Authorization 令牌</div>
-                <div class="token-auth-row">
-                    <mdui-text-field id="pubToken" label="令牌" readonly></mdui-text-field>
-                    <mdui-button id="copyTokenBtn" variant="outlined" icon="key">复制令牌</mdui-button>
-                    <mdui-button id="copyMcpBtn" variant="outlined" icon="smart_toy">复制 MCP 配置</mdui-button>
-                    <mdui-button id="resetBtn" variant="tonal" icon="lock_reset">重置令牌</mdui-button>
+        <div id="n-empty" hidden></div>
+        <div id="n-setup">
+            <div class="n-modes" id="n-modes" role="group" aria-label="接入方式"></div>
+            <div class="n-work" id="n-work">
+                <div>
+                    <p class="n-mdesc" id="n-mdesc"></p>
+                    <div id="n-mcp">
+                        <ol class="n-steps">
+                            <li>复制配置，合并进客户端的 <code>mcp.json</code>（Cursor 在 <code>~/.cursor/mcp.json</code>）。</li>
+                            <li>重启客户端，确认出现 <code>send_notification</code> 工具。</li>
+                            <li>把下面这句加进你的全局规则，让 AI 固定发到「<span id="n-mcpch"></span>」。</li>
+                        </ol>
+                        <div class="n-resp n-body">
+                            <div class="n-row"><span class="n-grow n-small n-mute">规则片段</span><mdui-button class="n-sm" variant="tonal" icon="content_copy" data-act="copyPrompt">复制</mdui-button></div>
+                            <p id="n-prompt"></p>
+                        </div>
+                        <span class="n-hint">服务在连接时会告诉 AI 何时通知、怎么写。支持 Streamable HTTP，鉴权与发布接口共用同一个令牌。</span>
+                    </div>
+                    <form class="n-form" id="n-compose" novalidate autocomplete="off">
+                        <mdui-search-input label="标题" name="title" value="数据库备份完成"></mdui-search-input>
+                        <mdui-search-input label="正文" name="message" rows="5" helper="支持 Markdown"></mdui-search-input>
+                        <div data-only="bot">
+                            <span class="n-lbl">级别</span>
+                            <div class="n-row"><span id="n-guess"></span><span class="n-mute n-small">根据内容里的关键词自动判断</span></div>
+                            <span class="n-hint">正文里的链接会自动变成按钮。</span>
+                        </div>
+                        <div data-only="api">
+                            <span class="n-lbl">级别</span>
+                            <div class="n-seg" id="n-dpri" role="group" aria-label="级别"></div>
+                        </div>
+                        <div data-only="api">
+                            <span class="n-lbl">操作按钮</span>
+                            <div id="n-arows"></div>
+                            <span class="n-err" id="n-aerr" role="alert"></span>
+                            <mdui-button class="n-sm" variant="text" icon="add" data-act="addAct">添加按钮</mdui-button>
+                        </div>
+                        <div class="n-sendrow">
+                            <mdui-button type="submit" icon="send">发送测试</mdui-button>
+                            <span class="n-small n-mute" id="n-where"></span>
+                        </div>
+                    </form>
                 </div>
-            </section>
-
-            <section class="token-demo-block">
-                <div class="title-medium mb-2">发布接口与示例</div>
-                <p id="pubModeDesc" class="body-small text-on-surface-variant mb-2"></p>
-
-
-                <div class="mb-2 row col-space16">
-                    <div class="col-sm12 col-xs6 col-md4 ">
-                        <mdui-text-field id="pubBaseUrl" label="发布根 URL" readonly ></mdui-text-field>
+                <div class="n-sticky">
+                    <div id="n-urlwrap">
+                        <span class="n-lbl" id="n-urllbl"></span>
+                        <div class="n-urlbox">
+                            <b>POST</b>
+                            <span class="n-mono n-grow n-ell no-translate" id="n-url"></span>
+                            <mdui-button class="n-sm" variant="tonal" icon="content_copy" data-act="copyUrl">复制</mdui-button>
+                        </div>
                     </div>
-                    <div class="col-sm12 col-xs6 col-md4 ">
-                        <mdui-select id="pubChannelSelect" label="渠道"  ></mdui-select>
+                    <div class="n-codebox no-translate">
+                        <div class="n-codebar">
+                            <div class="n-langs" id="n-langs"></div>
+                            <button type="button" data-act="copyCode"><mdui-icon name="content_copy" aria-hidden="true"></mdui-icon>复制</button>
+                        </div>
+                        <pre id="n-code" tabindex="0"></pre>
                     </div>
-                    <div class="col-sm12 col-xs6 col-md4 ">
-                        <mdui-select id="pubModeSelect" label="发布模式 / type" value="ntfy">
-                            <mdui-menu-item value="ntfy">ntfy（X-Title + 纯文本正文）</mdui-menu-item>
-                            <mdui-menu-item value="dingding">钉钉 webhook</mdui-menu-item>
-                            <mdui-menu-item value="feishu">飞书 webhook</mdui-menu-item>
-                            <mdui-menu-item value="wechat">企业微信 webhook</mdui-menu-item>
-                            <mdui-menu-item value="form">通用 Form（multipart）</mdui-menu-item>
-                            <mdui-menu-item value="json">JSON 模式（application/json）</mdui-menu-item>
-                        </mdui-select>
-                    </div>
-                    <div id="pubPriorityWrap" class="col-sm12 col-xs6 col-md4 ">
-                        <mdui-select id="pubPriority" label="X-Priority / priority"  value="info">
-                            <mdui-menu-item value="info">info（信息）</mdui-menu-item>
-                            <mdui-menu-item value="warning">warning（警告）</mdui-menu-item>
-                            <mdui-menu-item value="error">error（错误）</mdui-menu-item>
-                            <mdui-menu-item value="success">success（成功）</mdui-menu-item>
-                        </mdui-select>
-                    </div>
-                    <div class="col-sm12 col-xs6 col-md4 ">
-                        <mdui-text-field id="pubTitle" label="标题 / X-Title" value="通知标题"></mdui-text-field>
-                    </div>
-                    <div id="pubActionsWrap" class="col-sm12 col-xs6 col-md4 ">
-                        <mdui-text-field id="pubActions" label="X-Actions" rows="2"  value="文档,https://example.com;工单,https://example.com"></mdui-text-field>
-                    </div>
-                    <div class="col-sm12 col-xs6 col-md4 ">
-                        <mdui-text-field id="pubMessage" label="正文（body）" rows="2" value="Backup successful 😀"></mdui-text-field>
-                    </div>
-
-
-
-
-
+                    <p class="n-small n-mute" id="n-masked">令牌已隐藏，复制时会带上真实令牌。</p>
+                    <div id="n-resp" aria-live="polite"></div>
                 </div>
-
-
-                <mdui-tabs id="snippetTabs" class="token-tabs" variant="secondary" full-width value="curl">
-                    <mdui-tab value="curl">cURL</mdui-tab>
-
-                    <mdui-tab value="http">HTTP</mdui-tab>
-                    <mdui-tab value="js">JavaScript</mdui-tab>
-                    <mdui-tab value="go">Go</mdui-tab>
-                    <mdui-tab value="py">Python</mdui-tab>
-                    <mdui-tab value="php">PHP</mdui-tab>
-
-                    <mdui-tab-panel slot="panel" value="curl">
-                        <div class="token-panel-head">
-                            <span class="body-small text-on-surface-variant">随「发布模式」切换：ntfy 用请求头；其它模式 URL 带 type 与 authorization</span>
-                            <mdui-button-icon icon="content_copy" data-copy-for="curl" class="token-copy-snippet" title="复制"></mdui-button-icon>
-                        </div>
-                        <pre class="token-pre"><code id="code-curl" class="language-bash"></code></pre>
-                    </mdui-tab-panel>
-
-
-                    <mdui-tab-panel slot="panel" value="http">
-                        <div class="token-panel-head">
-                            <span class="body-small text-on-surface-variant">HTTP/1.1 原始报文</span>
-                            <mdui-button-icon icon="content_copy" data-copy-for="http" class="token-copy-snippet" title="复制"></mdui-button-icon>
-                        </div>
-                        <pre class="token-pre"><code id="code-http" class="language-ini"></code></pre>
-                    </mdui-tab-panel>
-
-                    <mdui-tab-panel slot="panel" value="js">
-                        <div class="token-panel-head">
-                            <span class="body-small text-on-surface-variant">fetch</span>
-                            <mdui-button-icon icon="content_copy" data-copy-for="js" class="token-copy-snippet" title="复制"></mdui-button-icon>
-                        </div>
-                        <pre class="token-pre"><code id="code-js" class="language-javascript"></code></pre>
-                    </mdui-tab-panel>
-
-                    <mdui-tab-panel slot="panel" value="go">
-                        <div class="token-panel-head">
-                            <span class="body-small text-on-surface-variant">net/http</span>
-                            <mdui-button-icon icon="content_copy" data-copy-for="go" class="token-copy-snippet" title="复制"></mdui-button-icon>
-                        </div>
-                        <pre class="token-pre"><code id="code-go" class="language-go"></code></pre>
-                    </mdui-tab-panel>
-
-                    <mdui-tab-panel slot="panel" value="py">
-                        <div class="token-panel-head">
-                            <span class="body-small text-on-surface-variant">requests</span>
-                            <mdui-button-icon icon="content_copy" data-copy-for="py" class="token-copy-snippet" title="复制"></mdui-button-icon>
-                        </div>
-                        <pre class="token-pre"><code id="code-py" class="language-python"></code></pre>
-                    </mdui-tab-panel>
-
-                    <mdui-tab-panel slot="panel" value="php">
-                        <div class="token-panel-head">
-                            <span class="body-small text-on-surface-variant">file_get_contents</span>
-                            <mdui-button-icon icon="content_copy" data-copy-for="php" class="token-copy-snippet" title="复制"></mdui-button-icon>
-                        </div>
-                        <pre class="token-pre"><code id="code-php" class="language-php"></code></pre>
-                    </mdui-tab-panel>
-                </mdui-tabs>
-            </section>
+            </div>
         </div>
     </div>
 </div>
-
-<script id="script" src="/static/js/token/info.js?v={$__v}"></script>
+<script id="script" src="/static/js/connect.js?v={$__v}"></script>
